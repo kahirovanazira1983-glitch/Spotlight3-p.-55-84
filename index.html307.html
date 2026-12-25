@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotlight: A Bite to Eat & I Scream for Ice Cream! — 20 Interactive Games</title>
+<style>
+  :root {
+    --primary: #e11d48;
+    --secondary: #f97316;
+    --accent: #0ea5e9;
+    --success: #10b981;
+    --danger: #ef4444;
+    --text: #1e293b;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    margin: 0; padding: 0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(254, 215, 170, 0.75) 0%, transparent 45%),
+      radial-gradient(circle at 85% 25%, rgba(186, 230, 253, 0.8) 0%, transparent 45%),
+      radial-gradient(circle at 50% 85%, rgba(254, 205, 211, 0.75) 0%, transparent 50%),
+      linear-gradient(135deg, #fff7ed 0%, #fdf2f8 50%, #f0f9ff 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  .bg-decor {
+    position: fixed;
+    font-size: 2.6rem;
+    opacity: 0.16;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    animation: floatSlow 8s ease-in-out infinite;
+  }
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-14px) rotate(8deg); }
+  }
+
+  header {
+    background: linear-gradient(90deg, #be123c, #ea580c, #0284c7);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 6px 20px rgba(190, 18, 60, 0.25);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-area h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.4px; }
+  .logo-area p { margin: 3px 0 0; font-size: 0.85rem; opacity: 0.95; }
+  .stats-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .badge {
+    background: rgba(255,255,255,0.22);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    backdrop-filter: blur(4px);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-music {
+    background: #fde047; color: #1e293b; border: none;
+    padding: 8px 15px; border-radius: 20px; font-weight: bold;
+    cursor: pointer; transition: transform 0.15s;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+  }
+  .btn-music:hover { transform: scale(1.06); }
+
+  nav {
+    display: flex; justify-content: center; gap: 10px;
+    padding: 14px; flex-wrap: wrap;
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(6px);
+    border-bottom: 2px solid #fed7aa;
+    position: relative;
+    z-index: 10;
+  }
+  .tab-btn {
+    padding: 10px 18px; border: 2px solid #fed7aa; border-radius: 14px;
+    font-size: 0.98rem; font-weight: bold; cursor: pointer;
+    background: white; color: #c2410c;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { transform: translateY(-2px); border-color: var(--primary); }
+  .tab-btn.active {
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    color: white; border-color: transparent; transform: translateY(-2px);
+  }
+
+  .container { max-width: 1060px; margin: 24px auto; padding: 0 16px 64px; position: relative; z-index: 5; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .games-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    gap: 16px;
+  }
+  .game-card {
+    background: rgba(255,255,255,0.95); border-radius: 18px; padding: 18px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.07);
+    border: 3px solid #ffedd5;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .game-card:hover { transform: translateY(-5px); border-color: var(--secondary); box-shadow: 0 10px 22px rgba(234, 88, 12, 0.16); }
+  .game-card.completed { border-color: var(--success); background: #ecfdf5; }
+  .game-num {
+    display: inline-block; background: #ffedd5; color: #c2410c;
+    font-weight: bold; padding: 4px 10px; border-radius: 10px; font-size: 0.82rem;
+    margin-bottom: 8px; width: fit-content;
+  }
+  .game-card.completed .game-num { background: #a7f3d0; color: #065f46; }
+  .game-title { font-size: 1.05rem; font-weight: bold; margin: 4px 0; color: #0f172a; }
+  .game-desc { font-size: 0.85rem; color: #64748b; margin-bottom: 12px; }
+  .game-stars { font-weight: bold; color: #d97706; font-size: 0.9rem; }
+
+  .play-area {
+    background: rgba(255,255,255,0.97); border-radius: 22px; padding: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    border: 3px solid #fed7aa;
+  }
+  .play-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #ffedd5; padding-bottom: 14px; margin-bottom: 20px;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .btn-back {
+    background: #fff7ed; border: 2px solid #fed7aa; padding: 8px 16px; border-radius: 12px;
+    font-weight: bold; cursor: pointer; color: #9a3412;
+  }
+  .btn-back:hover { background: #ffedd5; }
+
+  .q-box {
+    background: #fffbeb; border-radius: 14px; padding: 16px;
+    margin-bottom: 16px; border-left: 5px solid var(--secondary);
+  }
+  .q-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; }
+  .options-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opt-btn {
+    padding: 10px 16px; border: 2px solid #cbd5e1; border-radius: 12px;
+    background: white; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .opt-btn:hover { border-color: var(--secondary); background: #fff7ed; }
+  .opt-btn.correct { background: #d1fae5; border-color: var(--success); color: #065f46; }
+  .opt-btn.wrong { background: #fee2e2; border-color: var(--danger); color: #991b1b; }
+
+  .word-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .word-chip {
+    background: #ffedd5; color: #9a3412; padding: 8px 14px;
+    border-radius: 12px; font-weight: bold; cursor: pointer;
+    border: 2px solid #fdba74; user-select: none;
+  }
+  .word-chip.used { opacity: 0.4; pointer-events: none; }
+  .sentence-slot {
+    min-height: 48px; background: white; border: 2px dashed #fb923c;
+    border-radius: 12px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px;
+    align-items: center; margin-bottom: 10px;
+  }
+
+  .btn-action {
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    color: white; border: none; padding: 12px 24px; border-radius: 14px;
+    font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px;
+    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+  }
+  .btn-action:hover { opacity: 0.93; transform: translateY(-1px); }
+
+  .cheat-card, .fact-card {
+    background: rgba(255,255,255,0.96); border-radius: 18px; padding: 22px;
+    margin-bottom: 18px; box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    border: 2px solid #ffedd5;
+  }
+  .cheat-card h3, .fact-card h3 { margin-top: 0; color: var(--primary); }
+  table.vocab-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  table.vocab-table th, table.vocab-table td {
+    border: 1px solid #fed7aa; padding: 10px; text-align: left;
+  }
+  table.vocab-table th { background: #fff7ed; color: #9a3412; }
+  .speak-btn {
+    background: #fef08a; border: 1px solid #eab308; border-radius: 10px;
+    padding: 5px 10px; cursor: pointer; font-size: 0.88rem; font-weight: 600;
+  }
+  .speak-btn:hover { background: #fde047; }
+
+  .chest-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+    gap: 16px; margin-top: 16px;
+  }
+  .gift-box {
+    background: white; border-radius: 18px; padding: 20px; text-align: center;
+    border: 3px solid #e2e8f0; transition: all 0.2s;
+  }
+  .gift-box.unlocked { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.18); }
+  .gift-emoji { font-size: 3.2rem; margin-bottom: 8px; }
+
+  .cert-wrapper {
+    background: linear-gradient(135deg, #fffbeb 0%, #fff1f2 100%);
+    border: 12px double #e11d48; border-radius: 22px;
+    padding: 36px 24px; text-align: center; max-width: 760px; margin: 0 auto;
+    box-shadow: 0 12px 32px rgba(225, 29, 72, 0.15);
+  }
+  .cert-title { font-size: 2.1rem; color: #be123c; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 2px; }
+  .cert-input {
+    font-size: 1.4rem; text-align: center; border: none; border-bottom: 3px solid #e11d48;
+    background: transparent; padding: 6px 12px; font-weight: bold; color: #1e293b;
+    width: 82%; max-width: 420px; margin: 14px 0;
+  }
+  .dialogue-box {
+    background: #f0f9ff; border: 2px solid #bae6fd; border-radius: 14px;
+    padding: 16px; margin-bottom: 14px; line-height: 1.7;
+  }
+  @media print {
+    header, nav, .no-print, .bg-decor { display: none !important; }
+    body { background: white; }
+    .cert-wrapper { box-shadow: none; border: 10px double #be123c; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-decor" style="top:14%; left:4%;">🍦</div>
+<div class="bg-decor" style="top:28%; right:5%; animation-delay:1.5s;">🍰</div>
+<div class="bg-decor" style="top:65%; left:6%; animation-delay:3s;">🍟</div>
+<div class="bg-decor" style="top:75%; right:7%; animation-delay:4.5s;">☕</div>
+<div class="bg-decor" style="top:45%; left:48%; animation-delay:2s;">🍨</div>
+
+<header>
+  <div class="logo-area">
+    <h1>🇬🇧🇷🇺 Spotlight: A Bite to Eat & I Scream for Ice Cream!</h1>
+    <p>20 ярких игр • Вкусная еда в Великобритании и России</p>
+  </div>
+  <div class="stats-bar">
+    <div class="badge">⭐ Звёзды: <span id="starCount">0</span> / 300</div>
+    <div class="badge">🏆 Игр: <span id="completedCount">0</span> / 20</div>
+    <button class="btn-music" id="musicBtn" onclick="toggleMusic()">🎵 Мелодия: ВЫКЛ</button>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('games', this)">🎮 20 Игр</button>
+  <button class="tab-btn" onclick="switchTab('cheatsheet', this)">📖 Шпаргалка (RU/EN)</button>
+  <button class="tab-btn" onclick="switchTab('facts', this)">🍽️ Факты о еде</button>
+  <button class="tab-btn" onclick="switchTab('gifts', this)">🎁 Сундук с подарками</button>
+  <button class="tab-btn" onclick="switchTab('certificate', this)">📜 Сертификат</button>
+</nav>
+
+<div class="container">
+
+  <!-- SECTION: 20 GAMES -->
+  <div id="sec-games" class="section active">
+    <div id="gamesMenu">
+      <div class="games-grid" id="gamesGrid"></div>
+    </div>
+    <div id="gameStage" style="display:none;">
+      <div class="play-area">
+        <div class="play-header">
+          <button class="btn-back" onclick="closeGame()">⬅ Назад к списку игр</button>
+          <h2 id="stageTitle" style="margin:0; font-size:1.3rem;">Игра</h2>
+          <div class="badge" style="background:#fef3c7; color:#b45309;">Награда: +15 ⭐</div>
+        </div>
+        <div id="stageContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: CHEATSHEET -->
+  <div id="sec-cheatsheet" class="section">
+    <div class="cheat-card">
+      <h3>📖 Словарь по двум разворотам учебника (с озвучкой)</h3>
+      <p>Нажми 🔊, чтобы послушать правильное британское произношение слов!</p>
+      <table class="vocab-table">
+        <tr><th>Английское слово</th><th>Транскрипция / Чтение</th><th>Перевод на русский</th><th>Озвучка</th></tr>
+        <tr><td><b>a bite to eat</b></td><td>[ə baɪt tu iːt] э байт ту ит</td><td>перекус, немного поесть</td><td><button class="speak-btn" onclick="speak('a bite to eat')">🔊 Слушать</button></td></tr>
+        <tr><td><b>teatime</b></td><td>[ˈtiːtaɪm] титайм</td><td>время вечернего чая (в 4 часа)</td><td><button class="speak-btn" onclick="speak('teatime')">🔊 Слушать</button></td></tr>
+        <tr><td><b>cake</b></td><td>[keɪk] кейк</td><td>торт, пирожное, кекс</td><td><button class="speak-btn" onclick="speak('cake')">🔊 Слушать</button></td></tr>
+        <tr><td><b>sausages</b></td><td>[ˈsɒsɪdʒɪz] сосиджиз</td><td>сосиски, колбаски</td><td><button class="speak-btn" onclick="speak('sausages')">🔊 Слушать</button></td></tr>
+        <tr><td><b>eggs</b></td><td>[eɡz] эгз</td><td>яйца (яичница)</td><td><button class="speak-btn" onclick="speak('eggs')">🔊 Слушать</button></td></tr>
+        <tr><td><b>toast</b></td><td>[təʊst] тоуст</td><td>тост (поджаренный хлеб)</td><td><button class="speak-btn" onclick="speak('toast')">🔊 Слушать</button></td></tr>
+        <tr><td><b>fish and chips</b></td><td>[fɪʃ ənd tʃɪps] фиш энд чипс</td><td>рыба с картофелем фри</td><td><button class="speak-btn" onclick="speak('fish and chips')">🔊 Слушать</button></td></tr>
+        <tr><td><b>lunch</b></td><td>[lʌntʃ] ланч</td><td>обед</td><td><button class="speak-btn" onclick="speak('lunch')">🔊 Слушать</button></td></tr>
+        <tr><td><b>ice cream</b></td><td>[ˌaɪs ˈkriːm] айс крим</td><td>мороженое</td><td><button class="speak-btn" onclick="speak('ice cream')">🔊 Слушать</button></td></tr>
+        <tr><td><b>flavour</b></td><td>[ˈfleɪvə] флейвэ</td><td>вкус (наполнитель)</td><td><button class="speak-btn" onclick="speak('flavour')">🔊 Слушать</button></td></tr>
+        <tr><td><b>chocolate</b></td><td>[ˈtʃɒklət] чоклэт</td><td>шоколадный / шоколад</td><td><button class="speak-btn" onclick="speak('chocolate')">🔊 Слушать</button></td></tr>
+        <tr><td><b>vanilla</b></td><td>[vəˈnɪlə] вэнилэ</td><td>ванильный / ваниль</td><td><button class="speak-btn" onclick="speak('vanilla')">🔊 Слушать</button></td></tr>
+        <tr><td><b>fruit</b></td><td>[fruːt] фрут</td><td>фруктовый / фрукты</td><td><button class="speak-btn" onclick="speak('fruit')">🔊 Слушать</button></td></tr>
+        <tr><td><b>yummy</b></td><td>[ˈjʌmi] ями</td><td>вкуснятина! вкусно!</td><td><button class="speak-btn" onclick="speak('yummy')">🔊 Слушать</button></td></tr>
+      </table>
+    </div>
+
+    <div class="cheat-card">
+      <h3>✅ Готовые ответы на задания учебника</h3>
+      <p><b>Страница «A bite to eat!» (Упражнение 1 — заполни пропуски):</b><br>
+      • <b>1) cake</b> — I have tea and <b>cake</b> every day at 4 o'clock. (Я пью чай с тортом каждый день в 4 часа).<br>
+      • <b>2) eggs</b> — My favourite breakfast is sausages, <b>eggs</b> and toast. (Мой любимый завтрак — сосиски, яичница и тост).<br>
+      • <b>3) chips</b> — On Saturdays we have fish and <b>chips</b> for lunch. (По субботам у нас на обед рыба с картошкой фри).</p>
+
+      <p><b>Страница «I scream for ice cream!» (Упражнение 1 — ответы на вопросы):</b><br>
+      • <b>1. Do you like ice cream?</b> — Yes, I do! (Да, люблю!)<br>
+      • <b>2. Where do you buy it?</b> — I buy it in shops and kiosks. (Я покупаю его в магазинах и киосках).<br>
+      • <b>3. Do you eat it in winter?</b> — Yes, I do. / No, I don't. (Да, ем / Нет, не ем).<br>
+      • <b>4. What's your favourite flavour?</b> — My favourite flavour is chocolate (vanilla / fruit). (Мой любимый вкус — шоколадный).<br>
+      • <b>5. Can you make ice cream?</b> — Yes, I can. / No, I can't. (Да, умею / Нет, не умею).</p>
+
+      <div class="dialogue-box">
+        <b>Упражнение 2: Диалог «In an Ice cream Café» (В кафе-мороженом)</b>
+        <button class="speak-btn" style="margin-left:10px;" onclick="speak('Hello. Can I help you? Yes, please. I would like an ice cream. What flavour? Chocolate, please. Here you are. It is 50 rubles. Thank you. Bye. Bye.')">🔊 Озвучить весь диалог</button><br>
+        <b>A:</b> Hello. Can I help you? — <i>Здравствуйте. Чем я могу вам помочь?</i><br>
+        <b>B:</b> Yes, please. I'd like an ice cream. — <i>Да, пожалуйста. Я бы хотел(а) мороженое.</i><br>
+        <b>A:</b> What flavour? — <i>Какой вкус?</i><br>
+        <b>B:</b> Chocolate, please. — <i>Шоколадное, пожалуйста.</i><br>
+        <b>A:</b> Here you are. It's 50 rubles. — <i>Вот, пожалуйста. С вас 50 рублей.</i><br>
+        <b>B:</b> Thank you. Bye. — <i>Спасибо. Пока.</i><br>
+        <b>A:</b> Bye. — <i>Пока.</i>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: COUNTRY FACTS -->
+  <div id="sec-facts" class="section">
+    <div class="fact-card">
+      <h3>🇬🇧 Интересные факты о еде в Великобритании (The UK)</h3>
+      <ul>
+        <li><b>Five o'clock / Four o'clock tea (Традиция чаепития):</b> В Англии послеобеденный чай (<i>teatime</i>) пьют с молоком, подавая к нему бисквитный торт (<i>cake</i>), сконы с джемом и маленькие сэндвичи.</li>
+        <li><b>Full English Breakfast (Полный английский завтрак):</b> Традиционный сытный завтрак включает сосиски (<i>sausages</i>), жареные яйца (<i>eggs</i>), тосты (<i>toast</i>), фасоль в томатном соусе и помидоры.</li>
+        <li><b>Fish and Chips (Рыба с картофелем фри):</b> Главное британское уличное блюдо! Специальные кафе называются <i>fish and chip shops</i> (или ласково <i>chippies</i>). Раньше порцию заворачивали в газету, чтобы еда дольше оставалась горячей.</li>
+      </ul>
+    </div>
+
+    <div class="fact-card">
+      <h3>🇷🇺 Интересные факты о мороженом в России (Russia)</h3>
+      <ul>
+        <li><b>Мороженое в любую погоду:</b> Иностранцев всегда удивляет, что в России мороженое (<i>ice cream</i>) с удовольствием едят даже зимой в мороз на улице!</li>
+        <li><b>Знаменитый пломбир:</b> Российское сливочное мороженое — пломбир — славится своим натуральным молочным вкусом и делается по строгим стандартам качества.</li>
+        <li><b>Фестивали мороженого (Ice cream festivals):</b> В Москве и других городах России летом проходят яркие праздники мороженого, где можно попробовать десятки необычных вкусов — от классического ванильного (<i>vanilla</i>) и шоколадного (<i>chocolate</i>) до ягодного и даже со вкусом халвы или облепихи!</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION: GIFTS -->
+  <div id="sec-gifts" class="section">
+    <div class="cheat-card">
+      <h3>🎁 Сундук со сладкими подарками за звёзды!</h3>
+      <p>Проходи игры, зарабатывай звёзды (до 300 ⭐) и открывай вкусные награды!</p>
+      <div class="chest-grid" id="giftsGrid"></div>
+    </div>
+  </div>
+
+  <!-- SECTION: CERTIFICATE -->
+  <div id="sec-certificate" class="section">
+    <div class="cert-wrapper">
+      <div style="font-size:3rem;">🍦🍰🏆🍟☕</div>
+      <h2 class="cert-title">Certificate of Achievement</h2>
+      <p style="font-size:1.1rem; color:#881337;">Настоящим сертификатом награждается</p>
+      <input type="text" class="cert-input" id="studentName" placeholder="Впиши своё имя и фамилию...">
+      <p style="font-size:1.05rem; line-height:1.6;">
+        за отличное прохождение 20 интерактивных игр по темам<br>
+        <b>«Spotlight: A Bite to Eat & I Scream for Ice Cream!»</b>!
+      </p>
+      <div style="font-size:1.3rem; font-weight:bold; color:#be123c; margin:16px 0;">
+        Собрано звёзд: <span id="certStars">0</span> / 300 ⭐ | Пройдено игр: <span id="certGames">0</span> / 20
+      </div>
+      <p style="font-size:0.9rem; color:#9f1239;">Дата выдачи: <span id="certDate"></span></p>
+      <button class="btn-action no-print" onclick="window.print()">🖨️ Распечатать / Сохранить в PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// --- AUDIO & MELODY ---
+let completedGames = new Set();
+let musicPlaying = false;
+let audioCtx = null;
+let musicInterval = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playTone(freq, duration = 0.2, type = 'sine', vol = 0.07) {
+  try {
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playSuccess() {
+  playTone(587.33, 0.12, 'triangle', 0.09);
+  setTimeout(() => playTone(739.99, 0.12, 'triangle', 0.09), 110);
+  setTimeout(() => playTone(880.00, 0.25, 'triangle', 0.09), 220);
+}
+
+function playError() {
+  playTone(200, 0.25, 'sawtooth', 0.05);
+}
+
+function toggleMusic() {
+  const btn = document.getElementById('musicBtn');
+  if (musicPlaying) {
+    clearInterval(musicInterval);
+    musicPlaying = false;
+    btn.textContent = '🎵 Мелодия: ВЫКЛ';
+  } else {
+    initAudio();
+    // Gentle music-box waltz melody
+    const melody = [
+      523.25, 659.25, 783.99, 1046.50, 783.99, 659.25,
+      587.33, 698.46, 880.00, 987.77, 880.00, 698.46,
+      523.25, 659.25, 783.99, 659.25, 587.33, 523.25
+    ];
+    let idx = 0;
+    musicPlaying = true;
+    btn.textContent = '🎶 Мелодия: ВКЛ';
+    musicInterval = setInterval(() => {
+      playTone(melody[idx % melody.length], 0.45, 'sine', 0.035);
+      idx++;
+    }, 420);
+  }
+}
+
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-GB';
+    utter.rate = 0.9;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+// --- 20 GAMES DATA ---
+const gamesData = [
+  {
+    id: 1, title: "Упр. 1: Заполни пропуски (UK)", desc: "Задание со страницы «A bite to eat!»", type: "quiz",
+    questions: [
+      { q: "1) I have tea and c___ every day at 4 o'clock.", opts: ["cake", "chips", "cola"], ans: "cake" },
+      { q: "2) My favourite breakfast is sausages, e___ and toast.", opts: ["eggs", "ice cream", "apples"], ans: "eggs" },
+      { q: "3) On Saturdays we have fish and c___ for lunch.", opts: ["cake", "chips", "cheese"], ans: "chips" }
+    ]
+  },
+  {
+    id: 2, title: "Вопросы про мороженое", desc: "Упр. 1 со страницы «I scream for ice cream!»", type: "quiz",
+    questions: [
+      { q: "1. Do you like ice cream?", opts: ["Yes, I do!", "Yes, I am."], ans: "Yes, I do!" },
+      { q: "2. Where do you buy it?", opts: ["In shops and kiosks.", "In the swimming pool."], ans: "In shops and kiosks." },
+      { q: "3. Do you eat it in winter?", opts: ["Yes, I do.", "Yes, it is."], ans: "Yes, I do." },
+      { q: "4. What's your favourite flavour?", opts: ["Chocolate, please.", "It's 50 rubles."], ans: "Chocolate, please." },
+      { q: "5. Can you make ice cream?", opts: ["Yes, I can.", "Yes, I have."], ans: "Yes, I can." }
+    ]
+  },
+  {
+    id: 3, title: "Диалог в кафе-мороженом", desc: "Упр. 2: Восстанови реплики покупателя и продавца", type: "quiz",
+    questions: [
+      { q: "Продавец: Hello. Can I ___ you?", opts: ["help", "eat", "buy"], ans: "help" },
+      { q: "Покупатель: Yes, please. I'd ___ an ice cream.", opts: ["like", "love", "have"], ans: "like" },
+      { q: "Продавец: What ___?", opts: ["flavour", "colour", "name"], ans: "flavour" },
+      { q: "Покупатель: ___, please.", opts: ["Chocolate", "Sausages", "Toast"], ans: "Chocolate" },
+      { q: "Продавец: Here you are. It's 50 ___.", opts: ["rubles", "cakes", "shops"], ans: "rubles" }
+    ]
+  },
+  {
+    id: 4, title: "Переводчик вкусняшек (EN -> RU)", desc: "Переведи английские слова на русский язык", type: "quiz",
+    questions: [
+      { q: "sausages", opts: ["сосиски", "тосты", "конфеты"], ans: "сосиски" },
+      { q: "toast", opts: ["торт", "поджаренный хлеб (тост)", "мороженое"], ans: "поджаренный хлеб (тост)" },
+      { q: "flavour", opts: ["цветок", "вкус", "киоск"], ans: "вкус" },
+      { q: "vanilla", opts: ["ванильный", "клубничный", "шоколадный"], ans: "ванильный" },
+      { q: "teatime", opts: ["время обеда", "время вечернего чая", "завтрак"], ans: "время вечернего чая" }
+    ]
+  },
+  {
+    id: 5, title: "Обратный перевод (RU -> EN)", desc: "Выбери правильное английское слово", type: "quiz",
+    questions: [
+      { q: "рыба с картофелем фри", opts: ["fish and chips", "eggs and toast", "tea and cake"], ans: "fish and chips" },
+      { q: "мороженое", opts: ["ice cream", "fruit juice", "chocolate cake"], ans: "ice cream" },
+      { q: "вкуснятина!", opts: ["Yummy!", "Hello!", "Bye!"], ans: "Yummy!" },
+      { q: "яйца (яичница)", opts: ["eggs", "chips", "kiosks"], ans: "eggs" }
+    ]
+  },
+  {
+    id: 6, title: "Когда это едят в Британии?", desc: "Соотнеси еду и время приёма пищи", type: "quiz",
+    questions: [
+      { q: "Tea and cake", opts: ["At 4 o'clock (teatime)", "For breakfast", "At night"], ans: "At 4 o'clock (teatime)" },
+      { q: "Sausages, eggs and toast", opts: ["For breakfast", "For teatime", "In winter"], ans: "For breakfast" },
+      { q: "Fish and chips", opts: ["On Saturdays for lunch", "Every morning", "At school"], ans: "On Saturdays for lunch" }
+    ]
+  },
+  {
+    id: 7, title: "Правда или Ложь (True / False)", desc: "Проверь факты из текста о мороженом в России", type: "quiz",
+    questions: [
+      { q: "Russian children don't like ice cream.", opts: ["True", "False"], ans: "False" },
+      { q: "They eat ice cream in hot and cold weather.", opts: ["True", "False"], ans: "True" },
+      { q: "Children buy ice cream in shops and kiosks.", opts: ["True", "False"], ans: "True" },
+      { q: "People in Russia have special ice cream festivals.", opts: ["True", "False"], ans: "True" }
+    ]
+  },
+  {
+    id: 8, title: "Вкусы мороженого", desc: "Какие вкусы упоминаются в тексте?", type: "quiz",
+    questions: [
+      { q: "Выбери вкус из текста: ch_c_l_te", opts: ["chocolate", "chicken", "cheese"], ans: "chocolate" },
+      { q: "Выбери вкус из текста: v_n_ll_", opts: ["vanilla", "vegetable", "village"], ans: "vanilla" },
+      { q: "Выбери вкус из текста: fr_ _t", opts: ["fruit", "fish", "frog"], ans: "fruit" },
+      { q: "Как дети в тексте описывают все вкусы?", opts: ["They're all yummy!", "They're cold!", "They're big!"], ans: "They're all yummy!" }
+    ]
+  },
+  {
+    id: 9, title: "Собери фразу о чаепитии", desc: "Расставь слова в правильном порядке", type: "scramble",
+    sentences: [
+      ["I", "love", "teatime!"],
+      ["I", "have", "tea", "and", "cake."],
+      ["Every", "day", "at", "4", "o'clock."]
+    ]
+  },
+  {
+    id: 10, title: "Собери фразу о завтраке", desc: "Построй предложения из текста B", type: "scramble",
+    sentences: [
+      ["My", "favourite", "breakfast", "is", "sausages."],
+      ["I", "like", "eggs", "and", "toast."]
+    ]
+  },
+  {
+    id: 11, title: "Собери фразу о субботнем обеде", desc: "Построй предложения из текста C", type: "scramble",
+    sentences: [
+      ["On", "Saturdays", "we", "have", "fish", "and", "chips."],
+      ["There's", "a", "great", "shop", "in", "our", "street."]
+    ]
+  },
+  {
+    id: 12, title: "Собери фразу о мороженом", desc: "Составь предложения из русского текста", type: "scramble",
+    sentences: [
+      ["Russian", "children", "like", "ice", "cream."],
+      ["They", "eat", "it", "at", "home."],
+      ["Ice", "cream", "is", "very", "popular."]
+    ]
+  },
+  {
+    id: 13, title: "Собери реплику из кафе", desc: "Составь фразы покупателя и продавца", type: "scramble",
+    sentences: [
+      ["Hello.", "Can", "I", "help", "you?"],
+      ["I'd", "like", "an", "ice", "cream."],
+      ["It's", "50", "rubles."]
+    ]
+  },
+  {
+    id: 14, title: "Вставь пропущенный предлог", desc: "Вспомни маленькие слова: at, on, in, for", type: "quiz",
+    questions: [
+      { q: "I have tea and cake ___ 4 o'clock.", opts: ["at", "on", "in"], ans: "at" },
+      { q: "___ Saturdays we have fish and chips.", opts: ["On", "At", "In"], ans: "On" },
+      { q: "We have fish and chips ___ lunch.", opts: ["for", "at", "to"], ans: "for" },
+      { q: "They eat ice cream ___ hot and cold weather.", opts: ["in", "on", "at"], ans: "in" }
+    ]
+  },
+  {
+    id: 15, title: "Где и с кем?", desc: "Детали из текста «I scream for ice cream!»", type: "quiz",
+    questions: [
+      { q: "Where do children eat ice cream?", opts: ["At home and outside", "Only at school", "Only in winter"], ans: "At home and outside" },
+      { q: "Who do children go to ice cream cafés with?", opts: ["With their friends", "With their teachers", "With their pets"], ans: "With their friends" },
+      { q: "What do people say about ice cream festivals?", opts: ["They are great fun!", "They are boring.", "They are cold."], ans: "They are great fun!" }
+    ]
+  },
+  {
+    id: 16, title: "Найди лишнее слово", desc: "Одно слово в ряду не относится к теме", type: "quiz",
+    questions: [
+      { q: "Выбери лишнее слово:", opts: ["cake", "toast", "kiosk", "sausages"], ans: "kiosk" },
+      { q: "Выбери лишнее слово:", opts: ["chocolate", "vanilla", "fruit", "rubles"], ans: "rubles" },
+      { q: "Выбери лишнее слово:", opts: ["breakfast", "lunch", "teatime", "street"], ans: "street" },
+      { q: "Выбери лишнее слово:", opts: ["fish", "chips", "eggs", "winter"], ans: "winter" }
+    ]
+  },
+  {
+    id: 17, title: "Аудирование: Угадай блюдо", desc: "Нажми кнопку озвучки и выбери услышанное слово", type: "listening",
+    words: [
+      { word: "sausages", opts: ["sausages", "sandwiches", "ice cream"] },
+      { word: "fish and chips", opts: ["tea and cake", "fish and chips", "eggs and toast"] },
+      { word: "vanilla", opts: ["chocolate", "fruit", "vanilla"] },
+      { word: "teatime", opts: ["teatime", "lunch", "breakfast"] }
+    ]
+  },
+  {
+    id: 18, title: "Составь рассказ о себе (Упр. 2 UK)", desc: "Выбери правильное продолжение фраз", type: "quiz",
+    questions: [
+      { q: "I like ___ ice cream and cake.", opts: ["eating", "eat", "eats"], ans: "eating" },
+      { q: "My favourite ___ is eggs and toast.", opts: ["breakfast", "street", "kiosk"], ans: "breakfast" },
+      { q: "On ___ we have fish and chips.", opts: ["Saturdays", "teatime", "yummy"], ans: "Saturdays" }
+    ]
+  },
+  {
+    id: 19, title: "Буквы потерялись!", desc: "Выбери правильное написание английских слов", type: "quiz",
+    questions: [
+      { q: "Как правильно пишется «шоколадный»?", opts: ["chocolate", "chokolate", "shocolate"], ans: "chocolate" },
+      { q: "Как правильно пишется «сосиски»?", opts: ["sausages", "sosages", "sausidges"], ans: "sausages" },
+      { q: "Как правильно пишется «вкуснятина»?", opts: ["yummy", "yummi", "jummy"], ans: "yummy" },
+      { q: "Как правильно пишется «улица»?", opts: ["street", "streat", "strit"], ans: "street" }
+    ]
+  },
+  {
+    id: 20, title: "Финальный вкусный супер-квиз!", desc: "Итоговая проверка по всем заданиям двух страниц", type: "quiz",
+    questions: [
+      { q: "What time is teatime in the UK text?", opts: ["At 4 o'clock", "At 12 o'clock", "At 7 o'clock"], ans: "At 4 o'clock" },
+      { q: "Where is there a great fish and chip shop?", opts: ["In our street", "In Moscow", "In a kiosk"], ans: "In our street" },
+      { q: "How much is the ice cream in the café dialogue?", opts: ["50 rubles", "10 rubles", "100 rubles"], ans: "50 rubles" },
+      { q: "What does 'A bite to eat' mean?", opts: ["Перекус / немного поесть", "Большой торт", "Холодная погода"], ans: "Перекус / немного поесть" },
+      { q: "What is 'I scream for ice cream'?", opts: ["Я обожаю мороженое (кричу от восторга)", "Я не люблю мороженое", "Я готовлю торт"], ans: "Я обожаю мороженое (кричу от восторга)" }
+    ]
+  }
+];
+
+const giftsData = [
+  { stars: 30, emoji: "🍦", title: "Ванильный рожок", msg: "Ура! Первый сладкий приз — хрустящий рожок с ванильным мороженым!" },
+  { stars: 75, emoji: "🍰", title: "Кусочек торта к чаю", msg: "Отлично! Ароматный бисквитный торт для британского чаепития в 4 часа!" },
+  { stars: 120, emoji: "🍟", title: "Порция Fish & Chips", msg: "Супер! Горячая порция рыбы с картошкой фри из лучшего кафе на улице!" },
+  { stars: 180, emoji: "🍫", title: "Шоколадный пломбир", msg: "Браво! Настоящий российский шоколадный пломбир с Фестиваля мороженого!" },
+  { stars: 240, emoji: "👑", title: "Корона Главного Гурмана", msg: "Потрясающе! Ты знаешь всю «вкусную» лексику учебника Spotlight!" },
+  { stars: 300, emoji: "🏆", title: "Золотой Кубок Победителя", msg: "ПОБЕДА! Все 300 звёзд собраны! Обязательно распечатай свой сертификат!" }
+];
+
+// --- UI RENDERING ---
+function renderMenu() {
+  const grid = document.getElementById('gamesGrid');
+  grid.innerHTML = '';
+  gamesData.forEach(g => {
+    const isDone = completedGames.has(g.id);
+    const card = document.createElement('div');
+    card.className = 'game-card' + (isDone ? ' completed' : '');
+    card.onclick = () => openGame(g.id);
+    card.innerHTML = `
+      <div>
+        <div class="game-num">Игра #${g.id} ${isDone ? '✅' : ''}</div>
+        <div class="game-title">${g.title}</div>
+        <div class="game-desc">${g.desc}</div>
+      </div>
+      <div class="game-stars">${isDone ? 'Выполнено! +15 ⭐' : 'Награда: +15 ⭐'}</div>
+    `;
+    grid.appendChild(card);
+  });
+  updateStats();
+}
+
+function updateStats() {
+  const stars = completedGames.size * 15;
+  document.getElementById('starCount').textContent = stars;
+  document.getElementById('completedCount').textContent = completedGames.size;
+  document.getElementById('certStars').textContent = stars;
+  document.getElementById('certGames').textContent = completedGames.size;
+  renderGifts(stars);
+}
+
+function renderGifts(stars) {
+  const grid = document.getElementById('giftsGrid');
+  grid.innerHTML = '';
+  giftsData.forEach(gift => {
+    const unlocked = stars >= gift.stars;
+    const box = document.createElement('div');
+    box.className = 'gift-box' + (unlocked ? ' unlocked' : '');
+    box.innerHTML = `
+      <div class="gift-emoji">${unlocked ? gift.emoji : '🔒'}</div>
+      <div style="font-weight:bold; margin-bottom:6px;">${unlocked ? gift.title : 'Закрытый сундук'}</div>
+      <div style="font-size:0.85rem; color:#64748b;">Нужно: ${gift.stars} ⭐</div>
+      ${unlocked ? `<button class="btn-action" style="padding:6px 12px; font-size:0.85rem;" onclick="alert('${gift.msg}')">Открыть!</button>` : ''}
+    `;
+    grid.appendChild(box);
+  });
+}
+
+function switchTab(tabName, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + tabName).classList.add('active');
+  btn.classList.add('active');
+  if (tabName === 'games') closeGame();
+}
+
+function closeGame() {
+  document.getElementById('gameStage').style.display = 'none';
+  document.getElementById('gamesMenu').style.display = 'block';
+  renderMenu();
+}
+
+function openGame(id) {
+  const game = gamesData.find(g => g.id === id);
+  document.getElementById('gamesMenu').style.display = 'none';
+  document.getElementById('gameStage').style.display = 'block';
+  document.getElementById('stageTitle').textContent = `Игра #${game.id}: ${game.title}`;
+  const container = document.getElementById('stageContent');
+  container.innerHTML = '';
+
+  let solvedCount = 0;
+  const totalItems = game.type === 'quiz' ? game.questions.length : (game.type === 'scramble' ? game.sentences.length : game.words.length);
+
+  function markItemSolved() {
+    solvedCount++;
+    playSuccess();
+    if (solvedCount >= totalItems) {
+      completedGames.add(game.id);
+      updateStats();
+      const banner = document.createElement('div');
+      banner.style.cssText = 'background:#d1fae5; border:2px solid #10b981; color:#065f46; padding:16px; border-radius:14px; text-align:center; font-weight:bold; font-size:1.1rem; margin-top:16px;';
+      banner.innerHTML = `🎉 Умница! Игра пройдена! Ты получаешь +15 ⭐! <br><button class="btn-action" onclick="closeGame()">К следующим играм ➡</button>`;
+      container.appendChild(banner);
+    }
+  }
+
+  if (game.type === 'quiz') {
+    game.questions.forEach((item) => {
+      const box = document.createElement('div');
+      box.className = 'q-box';
+      box.innerHTML = `<div class="q-text">${item.q}</div>`;
+      const row = document.createElement('div');
+      row.className = 'options-row';
+      let answered = false;
+      item.opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (answered) return;
+          if (opt === item.ans) {
+            answered = true;
+            btn.classList.add('correct');
+            speak(opt);
+            markItemSolved();
+          } else {
+            btn.classList.add('wrong');
+            playError();
+          }
+        };
+        row.appendChild(btn);
+      });
+      box.appendChild(row);
+      container.appendChild(box);
+    });
+  } else if (game.type === 'scramble') {
+    game.sentences.forEach((wordsArr, sIdx) => {
+      const box = document.createElement('div');
+      box.className = 'q-box';
+      box.innerHTML = `<div class="q-text">Предложение #${sIdx + 1}: Нажимай на слова по порядку</div>`;
+      const slot = document.createElement('div');
+      slot.className = 'sentence-slot';
+      const bank = document.createElement('div');
+      bank.className = 'word-bank';
+
+      let currentWords = [];
+      let solved = false;
+      const shuffled = [...wordsArr].sort(() => Math.random() - 0.5);
+
+      shuffled.forEach(w => {
+        const chip = document.createElement('span');
+        chip.className = 'word-chip';
+        chip.textContent = w;
+        chip.onclick = () => {
+          if (solved || chip.classList.contains('used')) return;
+          chip.classList.add('used');
+          currentWords.push(w);
+          const placed = document.createElement('span');
+          placed.className = 'word-chip';
+          placed.textContent = w;
+          placed.onclick = () => {
+            if (solved) return;
+            slot.removeChild(placed);
+            chip.classList.remove('used');
+            currentWords.splice(currentWords.indexOf(w), 1);
+          };
+          slot.appendChild(placed);
+
+          if (currentWords.length === wordsArr.length) {
+            if (currentWords.join(' ') === wordsArr.join(' ')) {
+              solved = true;
+              slot.style.borderColor = '#10b981';
+              slot.style.background = '#ecfdf5';
+              speak(wordsArr.join(' '));
+              markItemSolved();
+            } else {
+              playError();
+              slot.style.borderColor = '#ef4444';
+              setTimeout(() => {
+                slot.innerHTML = '';
+                slot.style.borderColor = '#fb923c';
+                currentWords = [];
+                bank.querySelectorAll('.word-chip').forEach(c => c.classList.remove('used'));
+              }, 700);
+            }
+          }
+        };
+        bank.appendChild(chip);
+      });
+
+      box.appendChild(slot);
+      box.appendChild(bank);
+      container.appendChild(box);
+    });
+  } else if (game.type === 'listening') {
+    game.words.forEach((item, idx) => {
+      const box = document.createElement('div');
+      box.className = 'q-box';
+      box.innerHTML = `<div class="q-text">Задание #${idx + 1}: <button class="speak-btn" onclick="speak('${item.word}')">🔊 Прослушать слово</button></div>`;
+      const row = document.createElement('div');
+      row.className = 'options-row';
+      let answered = false;
+      item.opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (answered) return;
+          if (opt === item.word) {
+            answered = true;
+            btn.classList.add('correct');
+            markItemSolved();
+          } else {
+            btn.classList.add('wrong');
+            playError();
+          }
+        };
+        row.appendChild(btn);
+      });
+      box.appendChild(row);
+      container.appendChild(box);
+    });
+  }
+}
+
+document.getElementById('certDate').textContent = new Date().toLocaleDateString('ru-RU');
+renderMenu();
+</script>
+</body>
+</html>
